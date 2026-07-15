@@ -1,0 +1,20 @@
+{
+  "name": "fotocinema-404-memories-studio-web",
+  "version": "1.9.0-premium-ii",
+  "private": true,
+  "description": "FotoCinema 404 · Memories Studio Web. App estática premium para GitHub Pages.",
+  "scripts": {
+    "test": "node tools/check.js"
+  },
+  "keywords": [
+    "github-pages",
+    "photo",
+    "video",
+    "slideshow",
+    "offline",
+    "pwa",
+    "memories"
+  ],
+  "author": "I. Roig",
+  "license": "MIT"
+}

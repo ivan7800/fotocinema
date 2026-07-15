@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08070c" id="themeColorMeta">
+  <meta name="description" content="FotoCinema 404 es un estudio web offline premium para crear pases de recuerdos con fotos, vídeos, música, títulos, transiciones, skins visuales y exportaciones portables.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <title>FotoCinema 404 · Memories Studio Web</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-skin="nocturne">
+  <div class="app-bg" aria-hidden="true"></div>
+  <div class="drag-overlay" id="dragOverlay" aria-hidden="true">
+    <div>
+      <div class="drag-overlay-icon" aria-hidden="true">⇣</div>
+      <strong id="dragOverlayTitle">Suelta aquí tus fotos y vídeos</strong>
+      <span id="dragOverlayText">Se añadirán automáticamente a la línea de tiempo.</span>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">404</div>
+      <div>
+        <h1>FotoCinema 404</h1>
+        <p>Memories Studio Web · Premium Edition</p>
+      </div>
+    </div>
+
+    <nav class="top-actions" aria-label="Acciones principales">
+      <button class="ghost" id="newProjectBtn" type="button">Nuevo</button>
+      <button class="ghost" id="saveProjectBtn" type="button">Guardar</button>
+      <button class="ghost" id="exportProjectBtn" type="button">Exportar</button>
+      <button class="ghost" id="importProjectBtn" type="button">Importar</button>
+      <button class="primary" id="presentBtn" type="button">Presentar</button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel left-panel" aria-label="Panel de importación">
+      <section class="card compact-card">
+        <div class="section-title">
+          <span>Proyecto</span>
+          <strong id="projectStatus">Guardado local</strong>
+        </div>
+        <label class="field-label" for="projectName">Nombre</label>
+        <input id="projectName" class="text-input" maxlength="80" placeholder="Mi película familiar" autocomplete="off">
+        <div class="meta-grid">
+          <span>Escenas</span><strong id="sceneCount">0</strong>
+          <span>Duración aprox.</span><strong id="totalDuration">0s</strong>
+          <span>Peso local</span><strong id="storageStatus">0 MB</strong>
+          <span>Compatibilidad</span><strong id="compatStatus">Sin medios</strong>
+        </div>
+      </section>
+
+      <section class="card drop-card drop-card-hero" id="dropZone" tabindex="0" role="button" aria-label="Arrastra aquí tus fotos y vídeos o pulsa para importarlos">
+        <div class="drop-badge">Drag & drop activo</div>
+        <div class="drop-icon">⇣</div>
+        <h2>Arrastra aquí tus fotos y vídeos</h2>
+        <p>Suelta JPG, PNG, WebP, GIF, AVIF, MP4, WebM, MOV o M4V. También puedes soltar archivos en cualquier zona de la app.</p>
+        <div class="drop-file-tags" aria-hidden="true">
+          <span>Fotos</span><span>Vídeos</span><span>Timeline automático</span>
+        </div>
+        <button class="primary wide" id="addMediaBtn" type="button">Elegir fotos/vídeos</button>
+        <input id="mediaInput" type="file" accept="image/*,video/*,.mp4,.webm,.mov,.m4v,.jpg,.jpeg,.png,.gif,.webp,.avif" multiple hidden>
+      </section>
+
+      <section class="card compact-card tools-card">
+        <div class="section-title">
+          <span>Optimización</span>
+          <button class="mini" id="cleanupAssetsBtn" type="button">Limpiar</button>
+        </div>
+        <label class="check-row">
+          <input id="optimizeImages" type="checkbox" checked>
+          <span>Reducir fotos grandes al importar para que el proyecto pese menos</span>
+        </label>
+        <p class="skin-hint">Los vídeos no se recomprimen en la V1 web. Para MP4 profesional haría falta una V2 Electron/FFmpeg.</p>
+      </section>
+
+      <section class="card compact-card skin-card">
+        <div class="section-title">
+          <span>Skins</span>
+          <strong id="skinStatus">Nocturne</strong>
+        </div>
+        <label class="field-label" for="skinSelect">Aspecto visual</label>
+        <select id="skinSelect" class="select-input">
+          <option value="nocturne">Nocturne 404</option>
+          <option value="vhs">VHS 1987</option>
+          <option value="gold">Cinema Gold</option>
+          <option value="ocean">Atlántico</option>
+          <option value="forest">Bosque analógico</option>
+          <option value="lavender">Lavanda nocturna</option>
+          <option value="ember">Brasa 404</option>
+          <option value="minimal">Minimal Dark</option>
+          <option value="cyber">Cyber Neon</option>
+          <option value="arctic">Arctic Noir</option>
+          <option value="rose">Rose Noir</option>
+          <option value="sepia">Sepia Classic</option>
+        </select>
+        <div class="skin-preview" aria-hidden="true">
+          <div class="skin-preview-window">
+            <i></i><i></i><i></i>
+            <div class="skin-preview-stage"></div>
+            <div class="skin-preview-line"></div>
+          </div>
+          <div class="skin-preview-copy">
+            <strong>Vista premium</strong>
+            <span id="skinMood">Cine oscuro, elegante y universal.</span>
+          </div>
+        </div>
+        <div class="skin-grid" id="skinGrid" aria-label="Skins rápidas">
+          <button class="skin-chip active" type="button" data-skin="nocturne" aria-pressed="true"><span class="skin-swatch"></span><b>Nocturne</b><small>Cine oscuro</small></button>
+          <button class="skin-chip" type="button" data-skin="vhs" aria-pressed="false"><span class="skin-swatch"></span><b>VHS</b><small>Retro 1987</small></button>
+          <button class="skin-chip" type="button" data-skin="gold" aria-pressed="false"><span class="skin-swatch"></span><b>Gold</b><small>Estudio premium</small></button>
+          <button class="skin-chip" type="button" data-skin="ocean" aria-pressed="false"><span class="skin-swatch"></span><b>Ocean</b><small>Azul limpio</small></button>
+          <button class="skin-chip" type="button" data-skin="forest" aria-pressed="false"><span class="skin-swatch"></span><b>Forest</b><small>Natural cálida</small></button>
+          <button class="skin-chip" type="button" data-skin="lavender" aria-pressed="false"><span class="skin-swatch"></span><b>Lavender</b><small>Suave nocturna</small></button>
+          <button class="skin-chip" type="button" data-skin="ember" aria-pressed="false"><span class="skin-swatch"></span><b>Ember</b><small>Fuego cine</small></button>
+          <button class="skin-chip" type="button" data-skin="minimal" aria-pressed="false"><span class="skin-swatch"></span><b>Minimal</b><small>Productividad</small></button>
+          <button class="skin-chip" type="button" data-skin="cyber" aria-pressed="false"><span class="skin-swatch"></span><b>Cyber</b><small>Neón 404</small></button>
+          <button class="skin-chip" type="button" data-skin="arctic" aria-pressed="false"><span class="skin-swatch"></span><b>Arctic</b><small>Noir frío</small></button>
+          <button class="skin-chip" type="button" data-skin="rose" aria-pressed="false"><span class="skin-swatch"></span><b>Rose</b><small>Editorial</small></button>
+          <button class="skin-chip" type="button" data-skin="sepia" aria-pressed="false"><span class="skin-swatch"></span><b>Sepia</b><small>Clásico cálido</small></button>
+        </div>
+        <p class="skin-hint">Ahora las skins cambian fondo, brillo, tarjetas, escenario, timeline y atmósfera general. La selección queda guardada.</p>
+      </section>
+
+      <section class="card compact-card">
+        <div class="section-title">
+          <span>Música</span>
+          <button class="mini" id="clearMusicBtn" type="button">Quitar</button>
+        </div>
+        <button class="ghost wide" id="addMusicBtn" type="button">Añadir música</button>
+        <input id="musicInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav" hidden>
+        <p class="music-name" id="musicName">Sin música seleccionada</p>
+        <div class="range-row">
+          <label for="musicVolume">Volumen</label>
+          <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.35">
+          <span id="volumeReadout">35%</span>
+        </div>
+      </section>
+
+      <section class="card compact-card muted-note">
+        <h2>Modo V1 web</h2>
+        <p>Añade exportación MP4 experimental si el navegador la soporta. Para VLC real, nube o colaboración en directo haría falta versión Electron/backend.</p>
+      </section>
+    </aside>
+
+    <section class="stage-column" aria-label="Previsualización">
+      <section class="guide-card" id="quickGuide" aria-label="Guía rápida de uso">
+        <div class="guide-head">
+          <div>
+            <span class="guide-kicker">Empieza aquí</span>
+            <h2>De recuerdos a película en 5 pasos</h2>
+          </div>
+          <button class="mini" id="dismissGuideBtn" type="button">Ocultar guía</button>
+        </div>
+        <div class="drop-coach" id="dropCoach" tabindex="0" role="button" aria-label="Arrastra aquí tus fotos y vídeos o abre el selector de archivos">
+          <div class="drop-coach-mark" aria-hidden="true">⇣</div>
+          <div>
+            <span>Zona rápida de importación</span>
+            <h3>Arrastra aquí tus fotos y vídeos</h3>
+            <p>Suelta los archivos encima de esta tarjeta o en cualquier punto de la pantalla. FotoCinema creará las escenas automáticamente.</p>
+          </div>
+          <button class="primary" id="dropCoachBtn" type="button">Elegir archivos</button>
+        </div>
+        <ol class="guide-steps">
+          <li><strong>Importa</strong><span>Arrastra fotos/vídeos sobre la app o pulsa “Elegir”.</span></li>
+          <li><strong>Ordena</strong><span>Mueve escenas en la línea de tiempo.</span></li>
+          <li><strong>Personaliza</strong><span>Edita títulos, duración, encuadre y transición.</span></li>
+          <li><strong>Ambientación</strong><span>Elige skin y añade música de fondo.</span></li>
+          <li><strong>Exporta</strong><span>Usa HTML/ZIP para compartir o vídeo automático.</span></li>
+        </ol>
+        <div class="guide-footer">
+          <span>Recomendado: .html autónomo</span>
+          <span>Editable: .f404.json</span>
+          <span>Entrega completa: .zip</span>
+        </div>
+      </section>
+
+      <section class="cinema-card">
+        <div class="cinema-toolbar">
+          <div>
+            <span class="pill" id="currentSceneLabel">Escena 0/0</span>
+            <span class="pill soft" id="transitionLabel">Sin transición</span>
+          </div>
+          <div class="player-actions">
+            <button class="ghost small" id="prevBtn" type="button" aria-label="Escena anterior">⟵</button>
+            <button class="primary small" id="playBtn" type="button">Reproducir</button>
+            <button class="ghost small" id="nextBtn" type="button" aria-label="Escena siguiente">⟶</button>
+            <button class="ghost small" id="fullscreenBtn" type="button">Pantalla completa</button>
+          </div>
+        </div>
+
+        <div class="cinema-stage" id="cinemaStage" aria-live="polite">
+          <div class="empty-state" id="emptyState">
+            <span>🎞️</span>
+            <h2>Crea un pase con fotos, vídeos y música</h2>
+            <p>Arrastra fotos/vídeos sobre la pantalla o pulsa “Elegir fotos/vídeos”. Luego ordena escenas y pulsa Reproducir.</p>
+          </div>
+        </div>
+
+        <audio id="musicPlayer" loop></audio>
+      </section>
+
+      <section class="timeline-card">
+        <div class="section-title">
+          <span>Línea de tiempo</span>
+          <div class="timeline-actions">
+            <button class="mini" id="shuffleBtn" type="button">Mezclar</button>
+            <button class="mini" id="clearTimelineBtn" type="button">Vaciar</button>
+          </div>
+        </div>
+        <div class="timeline" id="timeline" aria-label="Escenas del proyecto"></div>
+      </section>
+    </section>
+
+    <aside class="panel right-panel" aria-label="Inspector de escena">
+      <section class="card inspector-card">
+        <div class="section-title">
+          <span>Inspector</span>
+          <strong id="selectedSceneId">Sin escena</strong>
+        </div>
+
+        <div id="inspectorEmpty" class="inspector-empty">
+          Selecciona una escena para editar títulos, duración y transición.
+        </div>
+
+        <div id="inspectorForm" class="inspector-form" hidden>
+          <label class="field-label" for="sceneTitle">Título</label>
+          <input id="sceneTitle" class="text-input" maxlength="90" placeholder="Verano de 1998">
+
+          <label class="field-label" for="sceneSubtitle">Subtítulo</label>
+          <textarea id="sceneSubtitle" class="text-area" maxlength="180" placeholder="Una frase breve para esta escena"></textarea>
+
+          <label class="field-label" for="sceneDuration">Duración</label>
+          <div class="duration-row">
+            <input id="sceneDuration" type="range" min="2" max="18" value="6">
+            <strong id="durationReadout">6s</strong>
+          </div>
+
+          <label class="field-label" for="sceneTransition">Transición</label>
+          <select id="sceneTransition" class="select-input">
+            <option value="fade">Fundido</option>
+            <option value="zoom">Zoom lento</option>
+            <option value="slide">Barrido</option>
+            <option value="film">Película antigua</option>
+            <option value="none">Directa</option>
+          </select>
+
+          <label class="field-label" for="sceneFit">Encuadre</label>
+          <select id="sceneFit" class="select-input">
+            <option value="cover">Cinemático</option>
+            <option value="contain">Ver completo</option>
+          </select>
+
+          <label class="check-row">
+            <input id="sceneKenburns" type="checkbox" checked>
+            <span>Movimiento suave tipo MemoriesOnTV</span>
+          </label>
+
+          <div class="inspector-buttons two-cols">
+            <button class="ghost wide" id="moveSceneUpBtn" type="button">Mover arriba</button>
+            <button class="ghost wide" id="moveSceneDownBtn" type="button">Mover abajo</button>
+          </div>
+          <div class="inspector-buttons">
+            <button class="ghost wide" id="duplicateSceneBtn" type="button">Duplicar escena</button>
+            <button class="danger wide" id="deleteSceneBtn" type="button">Eliminar escena</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card compact-card shortcuts-card">
+        <h2>Atajos</h2>
+        <p><kbd>Espacio</kbd> reproducir/pausar · <kbd>←</kbd>/<kbd>→</kbd> cambiar escena · <kbd>F</kbd> pantalla completa.</p>
+      </section>
+
+      <section class="card compact-card shortcuts-card">
+        <h2>Colaboración</h2>
+        <p>Exporta <strong>.f404.json</strong> para editar en otro navegador o <strong>.html</strong> para enviar una presentación autónoma.</p>
+      </section>
+    </aside>
+  </main>
+
+  <input id="projectImportInput" type="file" accept="application/json,.json,.f404" hidden>
+
+  <div class="modal-backdrop" id="exportModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="exportTitle">Exportar proyecto</h2>
+          <p>Elige formato. MP4 funciona solo si tu navegador lo soporta; si no, usa WebM o HTML autónomo.</p>
+        </div>
+        <button class="mini icon-only" id="closeExportModalBtn" type="button" aria-label="Cerrar exportación">×</button>
+      </div>
+      <div class="export-groups">
+        <section class="export-section recommended" aria-label="Exportación recomendada">
+          <div class="export-section-title">
+            <span>Recomendado</span>
+            <small>Lo más útil para compartir, guardar o entregar sin complicarse.</small>
+          </div>
+          <div class="export-grid">
+            <button class="export-card recommended" id="exportHtmlBtn" type="button"><strong>.html autónomo</strong><span>La opción más fácil: una presentación portable para compartir.</span></button>
+            <button class="export-card recommended" id="exportZipBtn" type="button"><strong>.zip paquete</strong><span>Proyecto, assets, storyboard e informe en una carpeta comprimida.</span></button>
+            <button class="export-card recommended" id="exportFullJsonBtn" type="button"><strong>.f404.json editable</strong><span>Proyecto completo para seguir editando en otro navegador.</span></button>
+            <button class="export-card recommended" id="exportAutoVideoBtn" type="button"><strong>Vídeo automático</strong><span>Intenta MP4 si existe soporte; si no, genera WebM.</span></button>
+          </div>
+        </section>
+
+        <section class="export-section advanced" aria-label="Exportación avanzada">
+          <div class="export-section-title">
+            <span>Avanzado</span>
+            <small>Formatos técnicos para documentación, subtítulos, fotogramas o pruebas.</small>
+          </div>
+          <div class="export-grid compact">
+            <button class="export-card" id="exportLiteJsonBtn" type="button"><strong>.json ligero</strong><span>Solo estructura, sin archivos pesados.</span></button>
+            <button class="export-card" id="exportCsvBtn" type="button"><strong>.csv</strong><span>Storyboard para Excel o Google Sheets.</span></button>
+            <button class="export-card" id="exportTxtBtn" type="button"><strong>.txt</strong><span>Informe legible del proyecto.</span></button>
+            <button class="export-card" id="exportMarkdownBtn" type="button"><strong>.md</strong><span>Storyboard en Markdown para GitHub.</span></button>
+            <button class="export-card" id="exportSrtBtn" type="button"><strong>.srt</strong><span>Subtítulos por escena para editores de vídeo.</span></button>
+            <button class="export-card" id="exportVttBtn" type="button"><strong>.vtt</strong><span>Subtítulos web compatibles con HTML5.</span></button>
+            <button class="export-card" id="exportPngBtn" type="button"><strong>.png</strong><span>Fotograma actual en 1920×1080.</span></button>
+            <button class="export-card" id="exportJpgBtn" type="button"><strong>.jpg</strong><span>Postal comprimida de la escena actual.</span></button>
+            <button class="export-card" id="exportWebpBtn" type="button"><strong>.webp</strong><span>Fotograma moderno y ligero si el navegador lo soporta.</span></button>
+            <button class="export-card" id="exportSvgBtn" type="button"><strong>.svg</strong><span>Poster vectorial con título y metadatos.</span></button>
+            <button class="export-card" id="exportWebmBtn" type="button"><strong>.webm</strong><span>Vídeo navegador, más compatible en Chrome/Edge.</span></button>
+            <button class="export-card experimental" id="exportMp4Btn" type="button"><strong>.mp4 experimental</strong><span>Solo navegadores con MediaRecorder MP4.</span></button>
+          </div>
+        </section>
+      </div>
+      <p class="modal-note">VLC real, lectura universal de formatos raros, nube y colaboración en vivo quedan reservados para una futura versión Electron/backend.</p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="timelineItemTemplate">
+    <article class="timeline-item" draggable="true">
+      <div class="thumb"></div>
+      <div class="timeline-copy">
+        <strong></strong>
+        <span></span>
+      </div>
+      <div class="timeline-buttons">
+        <button class="mini icon-only move-left" type="button" aria-label="Mover escena a la izquierda">‹</button>
+        <button class="mini icon-only move-right" type="button" aria-label="Mover escena a la derecha">›</button>
+        <button class="mini icon-only delete-timeline" type="button" aria-label="Eliminar escena">×</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
