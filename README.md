@@ -1,6 +1,6 @@
 # FotoCinema 404 · Memories Studio Web
 
-**Versión:** 1.9.0-premium-ii  
+**Versión:** 1.9.1-premium-ii  
 **Tipo:** app web estática para GitHub Pages  
 **Autor:** I. Roig
 

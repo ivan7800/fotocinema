@@ -150,7 +150,7 @@
     return {
       id: uid(),
       app: 'FotoCinema 404',
-      version: '1.9.0-premium-ii',
+      version: '1.9.1-premium-ii',
       name: 'Mi pase de recuerdos',
       createdAt: now,
       updatedAt: now,
@@ -166,7 +166,7 @@
   function normalizeProject(project) {
     const base = createEmptyProject();
     const merged = { ...base, ...project };
-    merged.version = '1.9.0-premium-ii';
+    merged.version = '1.9.1-premium-ii';
     merged.scenes = Array.isArray(merged.scenes) ? merged.scenes.map((scene) => ({
       id: scene.id || uid(),
       assetId: scene.assetId || '',
@@ -174,7 +174,7 @@
       name: scene.name || 'Escena',
       mime: scene.mime || '',
       size: Number(scene.size || 0),
-      title: scene.title || scene.name || '',
+      title: looksLikeFilename(scene.title) ? '' : (scene.title || ''),
       subtitle: scene.subtitle || '',
       duration: clamp(Number(scene.duration || (scene.type === 'video' ? 8 : 6)), 2, 18),
       transition: ['fade', 'zoom', 'slide', 'film', 'none'].includes(scene.transition) ? scene.transition : 'fade',
@@ -199,7 +199,7 @@
       name: file.name,
       mime: file.type,
       size: file.size,
-      title: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' '),
+      title: '',
       subtitle: '',
       duration: type === 'video' ? 8 : 6,
       transition: 'fade',
@@ -620,7 +620,7 @@
     } else {
       media = document.createElement('img');
       media.src = url;
-      media.alt = scene.title || scene.name || 'Escena';
+      media.alt = scene.title || 'Escena';
       media.loading = 'eager';
       media.decoding = 'async';
     }
@@ -631,6 +631,15 @@
     if (scene.type === 'video' && state.isPlaying) {
       media.play().catch(() => toast('El navegador ha bloqueado la reproducción automática del vídeo. Pulsa Reproducir otra vez.'));
     }
+  }
+
+  function looksLikeFilename(value) {
+    const v = String(value || '').trim();
+    if (!v) return false;
+    if (/\.(jpe?g|png|gif|webp|avif|mp4|webm|mov|m4v)$/i.test(v)) return true;
+    if (/^[0-9a-f]{8}[-_\s][0-9a-f]{4}[-_\s][0-9a-f]{4}[-_\s][0-9a-f]{4}[-_\s][0-9a-f]{12}$/i.test(v)) return true;
+    if (/^(img|dsc|pxl|screenshot|photo|image|vid|video)[-_\s]?\d{2,}/i.test(v)) return true;
+    return false;
   }
 
   function createCaption(scene) {
@@ -837,7 +846,7 @@
   async function duplicateScene() {
     const scene = selectedScene();
     if (!scene) return;
-    const clone = { ...scene, id: uid(), title: `${scene.title || scene.name} copia`, createdAt: new Date().toISOString() };
+    const clone = { ...scene, id: uid(), title: scene.title ? `${scene.title} copia` : '', createdAt: new Date().toISOString() };
     const index = state.project.scenes.findIndex((item) => item.id === scene.id);
     state.project.scenes.splice(index + 1, 0, clone);
     state.selectedId = clone.id;
@@ -956,7 +965,7 @@
     const backupProject = JSON.parse(JSON.stringify(state.project));
     const backup = {
       exportedBy: 'FotoCinema 404',
-      appVersion: '1.9.0-premium-ii',
+      appVersion: '1.9.1-premium-ii',
       exportedAt: new Date().toISOString(),
       includesAssets: includeAssets,
       project: backupProject,
@@ -1081,7 +1090,7 @@
       const start = cursor;
       const end = cursor + clamp(Number(scene.duration || 6), 2, 18);
       cursor = end;
-      const text = [scene.title || scene.name || `Escena ${index + 1}`, scene.subtitle || ''].filter(Boolean).join('\n');
+      const text = [scene.title || `Escena ${index + 1}`, scene.subtitle || ''].filter(Boolean).join('\n');
       if (format === 'vtt') {
         blocks.push(`${formatTimestamp(start, true)} --> ${formatTimestamp(end, true)}\n${text}`);
       } else {
@@ -1263,7 +1272,7 @@
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#050509;color:#fff}body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 10%,rgba(225,75,107,.25),transparent 34vw),linear-gradient(135deg,#050509,#10111b);display:grid;place-items:center}.player{width:min(1100px,100vw);padding:16px}.stage{position:relative;aspect-ratio:16/9;background:#020203;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:28px;box-shadow:0 30px 100px #000}.stage img,.stage video{width:100%;height:100%;object-fit:cover;display:block}.fit-contain{object-fit:contain!important;background:#000}.caption{position:absolute;left:6%;right:6%;bottom:8%;text-shadow:0 10px 30px #000}.caption h1{font-size:clamp(1.7rem,5vw,4rem);letter-spacing:-.07em;margin:0}.caption p{font-size:clamp(1rem,2vw,1.35rem);max-width:720px}.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}.bar button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:12px 16px;cursor:pointer}.bar .primary{background:linear-gradient(135deg,#e14b6b,#d9ad62);color:#15090d;font-weight:900}.muted{color:#b9b3c8;font-size:.9rem}@media(max-width:640px){.player{padding:10px}.stage{border-radius:18px}.bar{align-items:stretch}.bar button{flex:1}}
 </style></head><body><main class="player"><section class="stage" id="stage"></section><div class="bar"><div><strong id="counter">Escena 0/0</strong><div class="muted" id="meta"></div></div><div><button id="prev">Anterior</button><button class="primary" id="play">Reproducir</button><button id="next">Siguiente</button><button id="full">Pantalla completa</button></div></div><audio id="music" loop></audio></main>
-<script>const backup=${data};const project=backup.project;const assets=new Map((backup.assets||[]).map(a=>[a.id,a]));let index=0,playing=false,timer=null;const stage=document.getElementById('stage'),counter=document.getElementById('counter'),meta=document.getElementById('meta'),music=document.getElementById('music');function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}function scene(){return project.scenes[index]}function render(){clearTimeout(timer);stage.innerHTML='';const s=scene();counter.textContent=s?'Escena '+(index+1)+'/'+project.scenes.length:'Escena 0/0';meta.textContent=project.name||'FotoCinema 404';if(!s)return;const a=assets.get(s.assetId);let m;if(s.type==='video'){m=document.createElement('video');m.controls=!playing;m.playsInline=true;m.src=a?.dataUrl||'';if(playing){m.autoplay=true;m.onended=next}}else{m=document.createElement('img');m.src=a?.dataUrl||'';m.alt=s.title||s.name||'Escena'}if(s.fit==='contain')m.className='fit-contain';const cap=document.createElement('div');cap.className='caption';cap.innerHTML='<h1>'+esc(s.title||'')+'</h1><p>'+esc(s.subtitle||'')+'</p>';stage.append(m,cap);if(playing){if(s.type==='video')m.play().catch(()=>{});timer=setTimeout(next,Math.max(2,Number(s.duration||6))*1000)}}function next(){index=(index+1)%project.scenes.length;render()}function prev(){index=(index-1+project.scenes.length)%project.scenes.length;render()}document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Pausar':'Reproducir';if(playing&&project.musicAssetId){const a=assets.get(project.musicAssetId);music.src=a?.dataUrl||'';music.volume=project.musicVolume||.35;music.play().catch(()=>{})}else music.pause();render()};document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;document.getElementById('full').onclick=()=>document.documentElement.requestFullscreen?.();render();</script></body></html>`;
+<script>const backup=${data};const project=backup.project;const assets=new Map((backup.assets||[]).map(a=>[a.id,a]));let index=0,playing=false,timer=null;const stage=document.getElementById('stage'),counter=document.getElementById('counter'),meta=document.getElementById('meta'),music=document.getElementById('music');function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}function scene(){return project.scenes[index]}function render(){clearTimeout(timer);stage.innerHTML='';const s=scene();counter.textContent=s?'Escena '+(index+1)+'/'+project.scenes.length:'Escena 0/0';meta.textContent=project.name||'FotoCinema 404';if(!s)return;const a=assets.get(s.assetId);let m;if(s.type==='video'){m=document.createElement('video');m.controls=!playing;m.playsInline=true;m.src=a?.dataUrl||'';if(playing){m.autoplay=true;m.onended=next}}else{m=document.createElement('img');m.src=a?.dataUrl||'';m.alt=s.title||'Escena'}if(s.fit==='contain')m.className='fit-contain';const cap=document.createElement('div');cap.className='caption';cap.innerHTML='<h1>'+esc(s.title||'')+'</h1><p>'+esc(s.subtitle||'')+'</p>';stage.append(m,cap);if(playing){if(s.type==='video')m.play().catch(()=>{});timer=setTimeout(next,Math.max(2,Number(s.duration||6))*1000)}}function next(){index=(index+1)%project.scenes.length;render()}function prev(){index=(index-1+project.scenes.length)%project.scenes.length;render()}document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Pausar':'Reproducir';if(playing&&project.musicAssetId){const a=assets.get(project.musicAssetId);music.src=a?.dataUrl||'';music.volume=project.musicVolume||.35;music.play().catch(()=>{})}else music.pause();render()};document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;document.getElementById('full').onclick=()=>document.documentElement.requestFullscreen?.();render();</script></body></html>`;
     downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), `${slugify(state.project.name)}-presentacion.html`);
     toast('Presentación HTML autónoma exportada.');
   }
@@ -1301,7 +1310,7 @@
     const scene = currentScene();
     if (!scene) return;
     const title = escapeHtml(scene.title || state.project.name || 'FotoCinema 404');
-    const subtitle = escapeHtml(scene.subtitle || scene.name || 'Memories Studio Web');
+    const subtitle = escapeHtml(scene.subtitle || 'Memories Studio Web');
     const skin = escapeHtml(SKIN_LABELS[state.project.skin] || state.project.skin || 'Nocturne 404');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
   <defs>
@@ -1498,8 +1507,8 @@
     ctx.shadowBlur = 18;
     ctx.fillStyle = '#ffffff';
     ctx.font = `800 ${Math.round(w * 0.052)}px system-ui`;
-    const title = scene.title || scene.name || '';
-    wrapText(ctx, title, x, h * 0.78, maxWidth, w * 0.06);
+    const title = (scene.title || '').trim();
+    if (title) wrapText(ctx, title, x, h * 0.78, maxWidth, w * 0.06);
     if (scene.subtitle) {
       ctx.font = `500 ${Math.round(w * 0.026)}px system-ui`;
       ctx.fillStyle = 'rgba(255,255,255,.86)';

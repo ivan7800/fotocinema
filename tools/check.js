@@ -37,6 +37,6 @@ for (const asset of [...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]).filter(B
 ok('Recursos del Service Worker existen');
 
 if (!index.includes('Content-Security-Policy')) fail('Falta Content-Security-Policy'); else ok('CSP presente');
-if (!app.includes('1.9.0-premium-ii')) fail('Versión final no encontrada en app.js'); else ok('Versión final encontrada');
+if (!app.includes('1.9.1-premium-ii')) fail('Versión final no encontrada en app.js'); else ok('Versión final encontrada');
 
 if (!process.exitCode) console.log('\nFotoCinema 404 Final: comprobación correcta.');

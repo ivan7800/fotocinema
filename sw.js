@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fotocinema-404-v1.9.0-premium-ii';
+const CACHE_NAME = 'fotocinema-404-v1.9.1-premium-ii';
 const ASSETS = [
   './',
   './index.html',

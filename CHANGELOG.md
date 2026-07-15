@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.1-premium-ii
+
+- Corregido: el nombre del archivo ya no se usa como título de escena al importar (aparecía sobre la foto y en el vídeo/exportaciones).
+- Migración automática: los proyectos guardados con títulos tipo UUID / IMG_1234 / *.jpg se limpian al cargar.
+- El render de canvas omite el bloque de título si está vacío.
+- Duplicar escena ya no arrastra el nombre del archivo.
+- El nombre del archivo sigue visible sólo en la tarjeta de la línea de tiempo (identificación interna).
+
 ## 1.9.0-premium-ii
 
 - Corregido (crítico): el texto del estado vacío quedaba visible encima de las escenas; `.empty-state { display:grid }` anulaba el atributo `hidden`. Añadida regla global `[hidden] { display:none !important; }`. Verificado en Chromium real.
